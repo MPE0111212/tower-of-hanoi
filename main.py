@@ -1,10 +1,7 @@
 import time
 
 ROD_AMOUNT = 3
-DISK_AMOUNT = 3
-DISK_3CM = "🟨"
-DISK_5CM = "🟥"
-DISK_10CM = "🟩"
+disk_amount = 5
 
 
 def move(from_rod, to_rod, record=True):
@@ -16,8 +13,8 @@ def move(from_rod, to_rod, record=True):
         moves += 1
         print(f"Шаг {moves}:\nПереместить диск со стержня {from_rod} на стержень {to_rod}")
         if visualize == "Y":
-            for i in range(ROD_AMOUNT - 1, -1, -1):
-                for j in range(DISK_AMOUNT):
+            for i in range(disk_amount - 1, -1, -1):
+                for j in range(ROD_AMOUNT):
                     try:
                         print(rods[j][i], end='\t')
                     except IndexError:
@@ -31,7 +28,7 @@ def result():
     print("-" * 30, f"\nРезультат: {moves} шагов затрачено на сборку\nДиски собраны на башне {rods.index(max(rods, key=lambda x: len(x))) + 1}")
 
 
-def tower_of_hanoi(start, end, aux, q=3):
+def tower_of_hanoi(start, end, aux, q=disk_amount):
     if q == 0:
         return
     tower_of_hanoi(start, aux, end, q - 1)
@@ -49,16 +46,16 @@ while True:
         if start_rod == end_rod:
             print("Башня уже на нужном штыре. Выполнено за 0 шагов.")
             continue
+        disk_amount = int(input("Введите количество дисков: "))
         rods = [[], [], []]
-        rods[start_rod - 1].append(DISK_10CM)
-        rods[start_rod - 1].append(DISK_5CM)
-        rods[start_rod - 1].append(DISK_3CM)
+        for i in range(disk_amount, 0, -1):
+            rods[start_rod - 1].append(i)
         moves = 0
         visualize = input("Визуализировать вывод? (Y/N): ")
         print("Расположение дисков в начале:")
         if visualize == "Y":
-            for i in range(ROD_AMOUNT - 1, -1, -1):
-                for j in range(DISK_AMOUNT):
+            for i in range(disk_amount - 1, -1, -1):
+                for j in range(ROD_AMOUNT):
                     try:
                         print(rods[j][i], end='\t')
                     except IndexError:
@@ -69,10 +66,11 @@ while True:
         aux_rod.remove(start_rod)
         aux_rod.remove(end_rod)
         aux_rod = aux_rod[0]
-        tic = time.perf_counter_ns()
-        tower_of_hanoi(start_rod, end_rod, aux_rod)
-        toc = time.perf_counter_ns()
-        print(f"Работа выполнена за {toc - tic:0.4f} наносекунд")
+        ticns = time.perf_counter_ns()
+        tics = time.perf_counter()
+        tower_of_hanoi(start_rod, end_rod, aux_rod, disk_amount)
+        tocns = time.perf_counter_ns()
+        tocs = time.perf_counter()
+        print(f"Работа выполнена за {tocns - ticns:0.4f} наносекунд ({tocs - tics:0.4f} секунд)")
     except Exception as e:
         print("Неверный формат ввода")
-
